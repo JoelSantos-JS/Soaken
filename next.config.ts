@@ -2,14 +2,18 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    return [
-      // Guia de uso (HTML estático em /public/guia) acessível em /guia
-      { source: "/guia", destination: "/guia/index.html" },
-    ];
+    return {
+      beforeFiles: [{ source: "/", destination: "/soaken-vitrine/index.html" }],
+      afterFiles: [{ source: "/guia", destination: "/guia/index.html" }],
+      fallback: [],
+    };
   },
-  // /download não fica aqui: é um route handler em src/app/download/route.ts,
-  // que resolve a última release na hora. Um redirect declarado neste arquivo
-  // teria precedência sobre a rota e a deixaria sem efeito.
+  async headers() {
+    return [{
+      source: "/soaken-vitrine/index.html",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+    }];
+  },
 };
 
 export default nextConfig;
