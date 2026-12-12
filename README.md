@@ -40,11 +40,11 @@ O Soaken resolve isso: ele captura o áudio do sistema em tempo real, transcreve
 | **Auto-treino** | Repita em voz alta e receba análise |
 | **8 idiomas** | Inglês, Coreano, Japonês, Chinês, Espanhol, Francês, Alemão, Italiano |
 | **i18n PT/EN** | Site totalmente traduzido para português e inglês |
-| **Offline-first** | Nada sai do seu PC — privacidade total |
+| **Modos de processamento** | No aplicativo, transcrição e análise dependem do modo e do provedor configurado |
 
 ## 🎥 Demo
 
-*Aguardando screenshot ou GIF demonstrativo.*
+A demonstração da vitrine toca um trecho licenciado de *Tears of Steel* e sincroniza a transcrição em dez idiomas. Não captura o microfone. Veja [créditos e licença](public/demo/ATTRIBUTION.txt).
 
 ## 🧱 Stack
 
@@ -53,14 +53,14 @@ O Soaken resolve isso: ele captura o áudio do sistema em tempo real, transcreve
 | **Framework** | Next.js 16 (App Router) |
 | **Linguagem** | TypeScript 5 |
 | **Estilos** | CSS puro (sem frameworks) |
-| **i18n** | Context API + localStorage |
-| **Animação** | CSS transitions, requestAnimationFrame, IntersectionObserver |
+| **i18n** | Idioma do site definido no servidor por país; o seletor da cena muda apenas a transcrição |
+| **Animação** | CSS e IntersectionObserver, respeitando movimento reduzido |
 | **Deploy** | Vercel, Netlify ou qualquer servidor Node |
 
 ## 🚀 Quick Start
 
 ```bash
-git clone https://github.com/seu-usuario/soaken.git
+git clone https://github.com/JoelSantos-JS/Soaken.git
 cd soaken
 npm install
 npm run dev
@@ -70,10 +70,13 @@ Abra [http://localhost:3000](http://localhost:3000).
 
 ### Comandos
 
+Instale o Chromium do Playwright uma vez com `npx playwright install chromium`.
+
 ```bash
 npm run build   # build de produção
 npm start       # servidor de produção
 npm run lint    # verifica lint
+npm test        # navegação, vídeo, idiomas e acessibilidade (execute o build antes)
 ```
 
 ## 📁 Projeto
@@ -82,13 +85,13 @@ npm run lint    # verifica lint
 src/
 ├── app/
 │   ├── globals.css         # Estilos globais
-│   ├── layout.tsx          # Root layout (fonts, i18n provider)
+│   ├── layout.tsx          # Fontes locais, metadados e idioma do site
 │   └── page.tsx            # Página principal (todas as seções)
 ├── components/
-│   ├── Header.tsx          # Navegação + seletor de idioma
-│   ├── MockTranscript.tsx  # Animação de typing no mockup
-│   ├── Reveal.tsx          # Scroll reveal com IntersectionObserver
-│   └── Waveform.tsx        # Waveform animado com 84 barras
+│   ├── Header.tsx          # Navegação responsiva
+│   ├── Landing.tsx         # Todas as seções da vitrine
+│   ├── FloatingBar.tsx     # Simulação da barra na abertura
+│   └── Scene.tsx           # Vídeo e transcrição sincronizada
 └── lib/
     ├── i18n-context.tsx    # Provider e hook useI18n
     └── translations.ts     # Strings PT/EN

@@ -7,25 +7,16 @@ export default function Reveal({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('in');
-            io.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    if (!el || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        el.classList.add('in');
+        observer.disconnect();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
-  return (
-    <div ref={ref} className="reveal">
-      {children}
-    </div>
-  );
+  return <div ref={ref} className="reveal">{children}</div>;
 }
