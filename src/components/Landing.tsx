@@ -180,7 +180,7 @@ export default function Landing() {
                   <span key={w} style={{ borderBottomColor: HEAT[h] }}>{w}</span>
                 ))}
               </div>
-              <div className="heat-gloss" lang="pt">{t('heat.gloss')}</div>
+              <div className="heat-gloss" lang={lang}>{t('heat.gloss')}</div>
               <div className="heat-foot">
                 <div className="heat-cta">
                   <Ic d={D.mic} size={15} />
