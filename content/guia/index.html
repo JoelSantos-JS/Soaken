@@ -64,10 +64,6 @@
     <input id="q" type="search" placeholder="Buscar na documentação" aria-label="Buscar na documentação" autocomplete="off">
     <kbd>Ctrl K</kbd>
   </div>
-  <div class="seg" role="group" aria-label="Idioma / Language">
-    <button id="pt" class="on" aria-pressed="true">PT</button>
-    <button id="en" aria-pressed="false">EN</button>
-  </div>
 </header>
 
 <button class="veu" id="veu" hidden aria-label="Fechar o menu" tabindex="-1"></button>
@@ -762,8 +758,7 @@
 
 <script>
   (function(){
-    var lang = (navigator.language || 'pt').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en';
-    var botoes = { pt: document.getElementById('pt'), en: document.getElementById('en') };
+    var lang = document.documentElement.lang === 'pt' ? 'pt' : 'en';
 
     var caps    = [].slice.call(document.querySelectorAll('.chapter'));
     var links   = [].slice.call(document.querySelectorAll('.side-list a[data-ch]'));
@@ -786,31 +781,8 @@
       });
     });
 
-    function titulo(el){ return el.getAttribute('data-' + lang) || el.textContent; }
-
-    /* ---- tradução ---- */
-    function traduzir(){
-      document.querySelectorAll('[data-' + lang + ']').forEach(function(el){
-        var v = el.getAttribute('data-' + lang);
-        if (el.tagName === 'IMG') { el.src = v; } else { el.textContent = v; }
-      });
-      document.querySelectorAll('[data-' + lang + '-html]').forEach(function(el){
-        el.innerHTML = decodeURIComponent(el.getAttribute('data-' + lang + '-html'));
-      });
-      document.querySelectorAll('img[data-' + lang + '-alt]').forEach(function(el){
-        el.alt = el.getAttribute('data-' + lang + '-alt');
-      });
-      document.querySelectorAll('[data-' + lang + '-title]').forEach(function(el){
-        el.title = el.getAttribute('data-' + lang + '-title');
-      });
-      document.documentElement.lang = lang;
-      Object.keys(botoes).forEach(function(id){
-        var on = id === lang;
-        botoes[id].classList.toggle('on', on);
-        botoes[id].setAttribute('aria-pressed', on);
-      });
-      document.getElementById('q').placeholder = lang === 'pt' ? 'Buscar na documentação' : 'Search the docs';
-    }
+    function titulo(el){ return el.textContent; }
+    function escapeText(v){ return v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
     /* ---- índice da direita ---- */
     function montarRail(){
@@ -819,7 +791,7 @@
       if (!passos.length) { railBox.innerHTML = ''; return; }
       var html = '<span class="rail-h">' + textos.nesta[lang] + '</span><ul class="rail-list">';
       passos.forEach(function(h){
-        html += '<li><a href="#' + h.closest('.step').id + '">' + titulo(h) + '</a></li>';
+        html += '<li><a href="#' + h.closest('.step').id + '">' + escapeText(titulo(h)) + '</a></li>';
       });
       railBox.innerHTML = html + '</ul>';
     }
@@ -832,7 +804,7 @@
         var h2 = c.querySelector('.chap-head h2');
         return '<a class="' + (tipo === 'ant' ? 'ant' : 'prox') + '" href="#' + c.id + '">' +
                '<span class="rot">' + textos[tipo][lang] + '</span>' +
-               '<span class="tit">' + titulo(h2) + '</span></a>';
+               '<span class="tit">' + escapeText(titulo(h2)) + '</span></a>';
       }
       pager.innerHTML = cartao(a, 'ant') + cartao(b, 'prox');
     }
@@ -917,13 +889,6 @@
     }
     window.addEventListener('hashchange', function(){ daHash(true); });
 
-    Object.keys(botoes).forEach(function(id){
-      botoes[id].addEventListener('click', function(){
-        lang = id; traduzir(); montarRail(); montarPager(); marcarRail(); mostrarData();
-        q.dispatchEvent(new Event('input'));
-      });
-    });
-
     /* ---- tema claro / escuro ---- */
     var opTema = [].slice.call(document.querySelectorAll('[data-tema-op]'));
     var doSistema = window.matchMedia('(prefers-color-scheme: light)');
@@ -972,7 +937,6 @@
       caixaData.hidden = false;
     }
 
-    traduzir();
     daHash(false);
   })();
 </script>

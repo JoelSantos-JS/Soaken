@@ -7,6 +7,7 @@ test.beforeEach(async ({ page, baseURL }) => {
     if (url.origin !== baseURL || url.pathname === '/download') return route.abort();
     return route.continue();
   });
+  await page.setExtraHTTPHeaders({ 'x-vercel-ip-country': 'BR' });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
 });
@@ -163,4 +164,51 @@ test('download, guia e fallback de vídeo preservam o caminho do usuário', asyn
   await page.route('**/demo/scene.mp4', route => route.abort());
   await page.getByRole('button', { name: 'Reproduzir cena' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Não foi possível reproduzir o vídeo' })).toBeVisible();
+});
+
+test('home, notícias e guia seguem o país, não o idioma do navegador', async ({ page, request }) => {
+  for (const [country, browserLang, lang, price, guideTitle, guideName, search] of [
+    ['BR', 'en-US', 'pt', 'R$ 47,90', 'Soaken — Documentação', 'Baixar e instalar', 'Buscar na documentação'],
+    ['PT', 'pt-BR', 'en', 'US$ 9.99', 'Soaken — Documentation', 'Download & install', 'Search the docs'],
+    ['US', 'pt-BR', 'en', 'US$ 9.99', 'Soaken — Documentation', 'Download & install', 'Search the docs'],
+    ['XX', 'pt-BR', 'en', 'US$ 9.99', 'Soaken — Documentation', 'Download & install', 'Search the docs'],
+  ]) {
+    const headers = { 'x-vercel-ip-country': country, 'accept-language': browserLang };
+    await page.setExtraHTTPHeaders(headers);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('.pro .v')).toHaveText(price);
+    await expect(page.locator('.pro a')).toHaveCount(0);
+    await page.goto('/changelog');
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('h1')).toHaveText(lang === 'pt' ? 'Novidades do Soaken' : "What's new in Soaken");
+    // Verify the first response itself, with no localization script needed.
+    const res = await request.get('/guia', { headers });
+    expect(res.headers()['content-language']).toBe(lang === 'pt' ? 'pt-BR' : 'en');
+    expect(res.headers().vary.toLowerCase()).toContain('x-vercel-ip-country');
+    expect(res.headers()['cache-control']).toContain('no-store');
+    const html = await res.text();
+    expect(html).toContain(`<html lang="${lang}">`);
+    expect(html).toContain(`<title>${guideTitle}</title>`);
+    expect(html).toContain(lang === 'pt' ? '/guia/img/pt/01-add-key.png' : '/guia/img/en/01-add-key.png');
+    const initialMarkup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    if (lang === 'en') expect(initialMarkup).not.toContain('Baixar e instalar');
+    await page.goto('/guia#chdl');
+    await expect(page.locator('#chdl h2')).toHaveText(guideName);
+    await expect(page.getByRole('searchbox', { name: search })).toBeVisible();
+    await expect(page.locator('#pt, #en')).toHaveCount(0);
+    await page.getByRole('searchbox').fill('NO_MATCH_42001');
+    await expect(page.locator('#vazio')).toBeVisible();
+  }
+  const unknown = await request.get('/guia', {headers: {'accept-language': 'pt-BR'}});
+  expect(unknown.headers()['content-language']).toBe('en');
+  for (const [from, to] of [
+    ['/guia/index.html', '/guia'],
+    ['/soaken-vitrine/index.html', '/'],
+    ['/soaken-vitrine/en.html', '/'],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe(to);
+  }
 });
