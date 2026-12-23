@@ -9,10 +9,10 @@ import { NextResponse } from 'next/server';
 
 // Link curto (encurtador): tem precedência sobre a API. Serve para apontar o
 // download para outro destino — ou medir cliques — sem publicar o site: basta
-// trocar o destino no encurtador. Vazia desde 23/12/2026: o link curto ficou
-// parado na v0.1.19 enquanto a v0.1.34 já existia. String vazia faz a rota
-// resolver a última release pela API do GitHub.
-const LINK_CURTO: string = '';
+// trocar o destino no encurtador. O atual aponta para a v0.1.36: a cada versão
+// nova, troque aqui (o anterior ficou parado na v0.1.19). String vazia faz a
+// rota resolver a última release pela API do GitHub.
+const LINK_CURTO: string = 'https://short-url.cc/1DJeS';
 
 const RELEASES_API =
   'https://api.github.com/repos/JoelSantos-JS/Soaken/releases/latest';
@@ -21,7 +21,7 @@ const RELEASES_API =
 // demorar demais, o download continua funcionando por aqui. Só precisa ser
 // atualizado se este arquivo específico sair do ar.
 const FALLBACK_URL =
-  'https://github.com/JoelSantos-JS/Soaken/releases/download/v0.1.35/Soaken-Setup-0.1.35.exe';
+  'https://github.com/JoelSantos-JS/Soaken/releases/download/v0.1.36/Soaken-Setup-0.1.36.exe';
 
 // A resposta do GitHub fica em cache por 10 minutos: são ~6 chamadas por hora,
 // bem abaixo do limite de 60/h que a API impõe a quem não se autentica.
